@@ -1,10 +1,21 @@
 # Conda environment for ProteaDesign.
 #
 # This pins the heavier, non-PyPI-friendly scientific dependencies
-# (RDKit, OpenMM, AutoDock Vina, PyMOL) that are awkward or unreliable
+# (RDKit, OpenMM, PyMOL, docking engine) that are awkward or unreliable
 # to install via pip alone. Pure-Python project dependencies are declared
 # in pyproject.toml and installed via `pip install -e ".[dev]"` inside
 # this environment (see Makefile `setup` target).
+#
+# Docking engine note: AutoDock Vina itself (`autodock-vina` on
+# conda-forge/bioconda, and the PyPI `vina` python bindings) has no
+# prebuilt package for macOS ARM64 as of this writing — the PyPI package
+# is source-only and requires a manual Boost build. We use `smina`
+# instead: a well-established, peer-reviewed AutoDock Vina fork (Koes,
+# Baumgartner & Camacho, J. Chem. Inf. Model. 2013) that is
+# CLI-compatible with Vina (same PDBQT input, same scoring-function
+# lineage, same log output format) and has a working conda-forge build
+# for this platform. This is documented here and in
+# docs/adr/0002-tooling-stack.md rather than silently substituted.
 #
 # Create with:
 #   conda env create -f environment.yml
@@ -13,18 +24,22 @@ name: proteadesign
 channels:
   - conda-forge
   - bioconda
+#
+# Versions below are pinned to what actually solved and was verified
+# working (smina --version, obabel -V, pymol import, pytest) on
+# macOS arm64 (Darwin 25.5.0) on 2026-07-28.
 dependencies:
-  - python=3.11.8
-  - pip=24.0
-  - rdkit=2023.09.5
-  - openmm=8.1.1
-  - pdbfixer=1.9
-  - autodock-vina=1.2.5
+  - python=3.11.15
+  - pip=26.1.2
+  - rdkit=2023.09.6
+  - openmm=8.5.2
+  - pdbfixer=1.12
+  - smina=2020.12.10
+  - openbabel=3.1.1
   - pymol-open-source=3.0.0
-  - mdanalysis=2.7.0
-  - biopython=1.83
+  - mdanalysis=2.10.0
+  - biopython=1.87
   - numpy=1.26.4
-  - pandas=2.2.1
-  - scipy=1.12.0
+  - scipy=1.17.1
   - pip:
       - -e .[dev,structure,generative,md,app]

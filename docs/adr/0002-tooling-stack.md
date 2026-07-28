@@ -18,7 +18,7 @@ this repository without institutional compute access.
 | Module | Tool | Execution mode | Rationale |
 |---|---|---|---|
 | Structure baseline (Phase 1) | Public PDB/AlphaFold DB entry for CLDN18.2 | Local (download + parse only) | No prediction needed if adequate public structural coverage exists; documented exact source/version in `docs/methodology.md`. |
-| Docking | AutoDock Vina | Local (CPU) | Vina is CPU-only and fast enough for small-molecule/peptide-scale docking on a laptop; avoids a GPU dependency for the baseline. |
+| Docking | smina (AutoDock Vina fork) + OpenBabel (receptor prep) + meeko (RDKit-based ligand PDBQT prep) | Local (CPU) | AutoDock Vina itself (`autodock-vina` conda package and the PyPI `vina` bindings) has no macOS ARM64 build and requires a manual Boost compile; smina (Koes, Baumgartner & Camacho, *J. Chem. Inf. Model.* 2013) is a peer-reviewed, actively used Vina fork that is CLI- and log-format-compatible and has a working conda-forge build for this platform. Substitution recorded here rather than silently made; see `environment.yml` for the same note. |
 | Visualisation | PyMOL (open-source build) | Local | Scriptable `.pml` generation, no GPU requirement, standard in the field. |
 | Scaffold generation (Phase 2) | RFdiffusion | Hosted (Colab / rented GPU instance) | GPU-bound diffusion model; no practical CPU path. Orchestration code is written against a documented API contract (input epitope/hotspots, output backbone PDBs) so it can be pointed at any RFdiffusion-serving backend. |
 | Sequence design (Phase 2) | ProteinMPNN | Hosted (Colab / rented GPU instance) | Same GPU constraint as RFdiffusion; commonly co-located in the same pipeline run. |

@@ -40,7 +40,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-structure = ["vina>=1.2.5"]
+# Docking engine (smina, a Vina-compatible fork) and OpenBabel are conda-only
+# on macOS ARM64 and are installed via environment.yml, not this extra — see
+# docs/adr/0002-tooling-stack.md. `meeko` (pip-installable) handles RDKit-based
+# ligand PDBQT preparation.
+structure = ["meeko>=0.7.1,<0.8.0", "gemmi>=0.6,<0.7"]  # gemmi: meeko 0.7.x runtime dep, undeclared upstream
 generative = ["fair-esm>=2.0.0"]
 md = ["openmm>=8.1,<9.0"]
 app = ["streamlit>=1.32,<2.0"]
