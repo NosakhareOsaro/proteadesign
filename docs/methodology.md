@@ -5,6 +5,20 @@ the working technical record that `reports/technical_report.md` (Phase 6)
 draws its Methods and Results sections from; every number cited here must
 correspond to a script and an output file in this repository.
 
+## Tracked gaps / blockers
+
+- **[#1](https://github.com/NosakhareOsaro/proteadesign/issues/1) — Phase 2
+  has zero generated binder candidates, blocking Phase 4.**
+  `results/phase2_binder_candidates.csv` contains only wild-type reference
+  rows; RFdiffusion/ProteinMPNN require a CUDA GPU unavailable in this
+  environment (see Phase 2 below and ADR-0002). Phase 4's entire purpose is
+  a head-to-head comparison between Phase 2 and Phase 3 candidates, so it
+  cannot run until this is resolved. **Resolution path**: run the exact
+  commands already documented in the Phase 2 section below
+  ("What was and wasn't executed in this environment") on a CUDA GPU
+  machine or Colab, then append real rows to
+  `results/phase2_binder_candidates.csv`.
+
 ## Novelty framing
 
 Standard AI-driven protein design portfolio projects follow a fixed
@@ -359,7 +373,14 @@ output schema is kept consistent with Phase 2's.
 
 ## Phase 4 — Physics-based re-ranking
 
-*To be completed in Phase 4.* Will document: exact MD protocol (ensemble,
+**BLOCKED — see [tracked gap #1](https://github.com/NosakhareOsaro/proteadesign/issues/1)
+above.** Phase 4's purpose is a head-to-head re-ranking comparison between
+Phase 2 and Phase 3 candidates; Phase 2 currently has zero generated
+candidates (GPU-only tools not run in this environment), so there is
+nothing for Phase 4 to meaningfully compare yet. Not started until issue
+#1 is resolved.
+
+Once unblocked, this section will document: exact MD protocol (ensemble,
 timestep, equilibration/production length, force field), MM-GBSA
 implementation and solvation model, and the headline Spearman correlation
 result comparing physics-based ranking to AI-confidence-only ranking.
@@ -375,6 +396,8 @@ result comparing physics-based ranking to AI-confidence-only ranking.
 - MD relaxation and MM-GBSA are run at a short, portfolio/compute-budget
   appropriate scale, not production alchemical free-energy scale (see
   [ADR-0003](adr/0003-physics-based-reranking.md)).
+- Phase 4 is currently blocked on zero real Phase 2 candidates —
+  [tracked gap #1](https://github.com/NosakhareOsaro/proteadesign/issues/1).
 
 ## References
 
