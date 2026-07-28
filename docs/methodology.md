@@ -64,10 +64,132 @@ is anchored to.
 
 ## Phase 1 — Structure & docking baseline
 
-*To be completed in Phase 1.* Will document: exact structure source (PDB
-ID or AlphaFold DB accession) and version used, epitope/hotspot
-definition, docking protocol (AutoDock Vina), and baseline scores
-(`results/phase1_structure_baseline.csv`).
+**Structure source.** No experimentally determined (crystal or cryo-EM)
+structure of CLDN18.2 is publicly available as of this writing (checked via
+RCSB PDB text search on 2026-07-28; no hits for claudin-18 specifically,
+though structures exist for other claudin family members, e.g. claudin-4
+cryo-EM complexes). The receptor used is the AlphaFold Protein Structure
+Database model **AF-P56856-2-F1**, model version 6 (isoform 2 of UniProt
+entry P56856, i.e. CLDN18.2 specifically), downloaded via
+`data/scripts/download_target_structures.py` from
+`https://alphafold.ebi.ac.uk/files/AF-P56856-2-F1-model_v6.pdb`
+(CC-BY-4.0). Full 261-residue chain A.
+
+**Structure confidence (pLDDT).** Computed with
+`proteadesign.structure.target.mean_plddt_for_region` directly on the
+downloaded model:
+
+| Region | Residues | Mean pLDDT | AlphaFold confidence band |
+|---|---|---|---|
+| Overall | 1–261 | 73.1 | Confident |
+| TM1 | 7–27 | 93.8 | Very high |
+| TM2 | 81–101 | 92.4 | Very high |
+| TM3 | 123–143 | 93.5 | Very high |
+| TM4 | 175–195 | 93.8 | Very high |
+| EC1 | 28–80 | 77.1 | Confident |
+| EC2 | 144–174 | 64.2 | **Low** |
+
+All four transmembrane helices are modelled at very high confidence, as
+expected for strongly sequence-conserved membrane-spanning segments. EC2
+(the shorter extracellular loop, between TM3/TM4) falls in AlphaFold's
+"low confidence" band (pLDDT < 70) — meaning the local backbone geometry
+of EC2 in this model is *not* reliable enough to be treated as ground
+truth. **This is an accepted, disclosed limitation, not treated as a
+non-issue**: any Phase 2/3 design decision that depends on the precise
+EC2 backbone geometry should be treated with corresponding caution, and
+this pLDDT table is why. It compounds the NEEDS-VERIFICATION flag above —
+even once the residue-range/isoform-divergence claims are checked against
+primary literature, the EC2 *structural model* itself remains
+lower-confidence than EC1 or the TM helices.
+
+**Docking protocol.** Engine: `smina` (Vina-compatible fork; see
+[ADR-0002](adr/0002-tooling-stack.md)) via
+`proteadesign.structure.dock.run_smina`. Receptor prepared with OpenBabel
+(`proteadesign.structure.receptor_prep.convert_receptor_to_pdbqt`; Gasteiger
+charges, polar hydrogens, pH 7.4 — a lighter-weight alternative to the full
+MGLTools/ADFR `prepare_receptor` workflow, disclosed as a
+compute/tooling-budget simplification). Ligands prepared with RDKit
+(ETKDGv3 embedding, seed 42, MMFF94 optimisation) and meeko
+(`proteadesign.structure.ligand_prep`).
+
+Five small, chemically simple probe fragments (benzene, phenol, imidazole,
+acetic acid, methanol) were docked into two independently defined 20 Å
+cubic search boxes, each centred on the Cα centroid of one extracellular
+domain (EC1 centroid and EC2 centroid respectively, from
+`proteadesign.structure.target.region_ca_centroid`), at exhaustiveness=8,
+seed=42. **These probes are explicitly infrastructure-validation and
+pocket-characterisation ligands, not candidate CLDN18.2 binders** — no
+biological relevance is claimed for them. Their purpose in this phase is
+to (a) prove the receptor-prep → ligand-prep → dock → parse → visualise
+pipeline runs correctly end-to-end on the real target structure, and (b)
+establish a baseline docking-score distribution for the two extracellular
+regions before Phase 2/3 generate actual protein-based binder candidates
+(which are not docked with this small-molecule pipeline — see Phase 4 for
+how those are evaluated instead).
+
+**Results.** All 90 poses (5 ligands × 2 regions × up to 9 modes each) are
+in `results/phase1_structure_baseline.csv`. Best (most negative) affinity
+per ligand/region:
+
+| Ligand | EC1 best (kcal/mol) | EC2 best (kcal/mol) |
+|---|---|---|
+| benzene | −4.0 | −4.0 |
+| phenol | −4.8 | −4.4 |
+| imidazole | −3.0 | −3.1 |
+| acetic acid | −3.2 | −2.9 |
+| methanol | −2.0 | −2.0 |
+
+These are small-fragment-scale affinities (as expected for molecules this
+size) and are **not** interpreted as evidence of a druggable pocket or any
+claim about binder feasibility — they are a mechanical baseline. The
+visualisation script `proteadesign.structure.visualize.generate_pocket_pml`
+produced `results/phase1_pocket_view.pml` /
+`results/phase1_pocket_view.png` (EC1 in blue, EC2 in orange, TM helices
+in grey, an example docked phenol pose in magenta), rendered with
+`pymol -cq results/phase1_pocket_view.pml`.
+
+**Reproducing this phase** (requires `make setup`; smina/obabel/pymol come
+from `environment.yml`, not the pip extras):
+
+```bash
+python -m data.scripts.download_target_structures
+
+python - <<'PY'
+from pathlib import Path
+from proteadesign.structure.dock import run_smina, write_docking_results_csv
+from proteadesign.structure.ligand_prep import smiles_to_3d_mol, write_ligand_pdbqt
+from proteadesign.structure.receptor_prep import convert_receptor_to_pdbqt
+from proteadesign.structure.target import EXTRACELLULAR_DOMAINS, load_structure, region_ca_centroid
+
+receptor_pdb = Path("data/raw/AF-P56856-2-F1-model_v6.pdb")
+receptor_pdbqt = convert_receptor_to_pdbqt(receptor_pdb, Path("data/interim/AF-P56856-2-F1_receptor.pdbqt"))
+
+structure = load_structure(receptor_pdb)
+centers = {name: region_ca_centroid(structure, "A", start, end) for name, (start, end) in EXTRACELLULAR_DOMAINS.items()}
+
+probes = {
+    "benzene": "c1ccccc1", "phenol": "c1ccc(O)cc1", "imidazole": "c1c[nH]cn1",
+    "acetic_acid": "CC(=O)O", "methanol": "CO",
+}
+rows = []
+for region_name, center in centers.items():
+    for lig_name, smiles in probes.items():
+        ligand_pdbqt = write_ligand_pdbqt(
+            smiles_to_3d_mol(lig_name, smiles, seed=42), Path(f"data/interim/ligands/{lig_name}.pdbqt")
+        )
+        out_poses = Path(f"results/phase1_poses/{region_name}_{lig_name}_poses.pdbqt")
+        for pose in run_smina(receptor_pdbqt, ligand_pdbqt, center, seed=42, out_poses_pdbqt=out_poses):
+            rows.append({
+                "ligand_name": lig_name, "ligand_smiles": smiles,
+                "receptor_source": "AF-P56856-2-F1-model_v6", "docking_region": region_name,
+                "mode": pose.mode, "affinity_kcal_mol": pose.affinity_kcal_mol,
+                "rmsd_lower_bound": pose.rmsd_lower_bound, "rmsd_upper_bound": pose.rmsd_upper_bound,
+            })
+write_docking_results_csv(rows, Path("results/phase1_structure_baseline.csv"))
+PY
+
+pymol -cq results/phase1_pocket_view.pml  # regenerates results/phase1_pocket_view.png
+```
 
 ## Phase 2 — De novo binder design
 

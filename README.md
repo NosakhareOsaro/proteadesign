@@ -4,10 +4,9 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11-blue.svg)](pyproject.toml)
 
-> **Status: Phase 0 (project scaffolding) complete.** Structure, generative
+> **Status: Phase 1 (structure & docking baseline) complete.** Generative
 > design, antibody design, and MD re-ranking modules are implemented
-> phase-by-phase; this README is updated as each phase lands. No design or
-> benchmark results exist yet — none are claimed below.
+> phase-by-phase; this README is updated as each phase lands.
 
 ## What this project is
 
@@ -60,22 +59,36 @@ make test             # unit tests (no GPU/network required)
 make lint typecheck    # ruff + black --check, mypy
 ```
 
-Module-specific CLI usage (e.g. `python -m proteadesign.structure.dock
---help`) is documented as each phase lands.
+Module-specific CLI usage, e.g.:
+
+```bash
+python -m proteadesign.structure.dock --help
+python -m proteadesign.structure.dock run --help
+```
+
+is documented as each phase lands.
 
 ## Results
 
-No results yet — Phase 1 (structure/docking baseline) has not been
-implemented. This section will link to `results/*.csv` and figures as each
-phase completes, per the reproducibility standard in
-[`CONTRIBUTING.md`](CONTRIBUTING.md).
+**Phase 1 — structure & docking baseline.** Receptor: AlphaFold DB model
+AF-P56856-2-F1 (CLDN18.2, UniProt P56856-2) — no experimental CLDN18.2
+structure is publicly available. Full pLDDT breakdown, docking protocol
+(smina, EC1/EC2-centred search boxes, 5 pipeline-validation probe
+fragments), and results table are in
+[`docs/methodology.md`](docs/methodology.md#phase-1--structure--docking-baseline).
+Data: [`results/phase1_structure_baseline.csv`](results/phase1_structure_baseline.csv).
+Figure: [`results/phase1_pocket_view.png`](results/phase1_pocket_view.png)
+(generated from [`results/phase1_pocket_view.pml`](results/phase1_pocket_view.pml)).
+
+Phases 2–6 will add further rows here as they land, per the reproducibility
+standard in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Project status / roadmap
 
 | Phase | Scope | Status |
 |---|---|---|
 | 0 | Repo scaffolding, ADRs, docs skeleton | ✅ Complete |
-| 1 | Structure prep, AutoDock Vina docking baseline | ⬜ Not started |
+| 1 | Structure prep, docking baseline (smina) | ✅ Complete |
 | 2 | RFdiffusion + ProteinMPNN + ESM-2 de novo binder design | ⬜ Not started |
 | 3 | AbLang/AntiBERTy antibody-format design | ⬜ Not started |
 | 4 | OpenMM + MM-GBSA physics-based re-ranking | ⬜ Not started |

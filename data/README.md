@@ -7,7 +7,7 @@ directory documents provenance and holds regeneration scripts only.
 
 | Dataset | Source | License / terms | Retrieved by |
 |---|---|---|---|
-| CLDN18.2 structure | RCSB PDB and/or AlphaFold Protein Structure Database (exact accession recorded in `docs/methodology.md` Phase 1) | PDB: public domain. AlphaFold DB: CC-BY-4.0. | `data/scripts/download_target_structures.py` (Phase 1) |
+| CLDN18.2 structure | AlphaFold Protein Structure Database, entry AF-P56856-2-F1 (UniProt P56856-2, model v6). No experimental PDB structure of CLDN18.2 exists publicly as of 2026-07-28 (checked via RCSB PDB search) — see `docs/methodology.md` Phase 1 for the pLDDT confidence breakdown. | CC-BY-4.0 | `data/scripts/download_target_structures.py` (Phase 1) |
 
 Further rows (RFdiffusion/ProteinMPNN outputs, ColabFold MSAs, antibody
 germline references, immunogenicity model inputs) are added as the

@@ -29,7 +29,7 @@ flowchart TD
 
 ```
 src/proteadesign/
-  structure/    Phase 1 — target structure prep, docking (AutoDock Vina),
+  structure/    Phase 1 — target structure prep, docking (smina, a Vina fork),
                 PyMOL visualisation scripts
   generative/   Phase 2 — RFdiffusion + ProteinMPNN + ESM-2 scoring,
                 developability heuristics, per-design reports

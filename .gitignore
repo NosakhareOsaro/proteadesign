@@ -35,6 +35,7 @@ checkpoints/
 # --- Structure biology outputs (regenerable, not source-controlled) ---
 *.pdb
 *.cif
+*.pdbqt
 *.dcd
 *.xtc
 *.trr
@@ -42,6 +43,7 @@ checkpoints/
 *.top
 !tests/**/*.pdb
 !docs/**/*.pdb
+results/phase1_poses/
 
 # --- Notebooks ---
 .ipynb_checkpoints/
