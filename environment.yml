@@ -49,4 +49,4 @@ dependencies:
   - scipy=1.17.1
   - pytorch=2.13.0
   - pip:
-      - -e .[dev,structure,generative,md,app]
+      - -e .[dev,structure,generative,antibody,md,app]
