@@ -19,8 +19,8 @@ This project differs in two concrete, verifiable ways:
    FDA-approved therapeutic zolbetuximab-clzb (Vyloy™) [1]–[3] — rather
    than a small soluble ectodomain. This is a harder structural problem
    (constrained short extracellular loops, isoform-specificity risk
-   against the CLDN18.1 paralog — **NEEDS-VERIFICATION**, see below) and a
-   genuinely clinically anchored one.
+   against the CLDN18.1 paralog — see Verified epitope literature below)
+   and a genuinely clinically anchored one.
 2. **Dual-paradigm head-to-head comparison with physics-based re-ranking**:
    de novo mini-protein binder design (Phase 2) and antibody-format CDR
    design (Phase 3) are run against the *same* epitope with a *shared*
@@ -49,18 +49,45 @@ metastatic HER2-negative, CLDN18.2-positive gastric or GEJ adenocarcinoma
 validated antigen and is the sourced claim this project's target choice
 is anchored to.
 
-> **NEEDS-VERIFICATION** (author sign-off required before Phase 2 hotspot
-> selection depends on it): the claudin four-pass topology is well
-> established for the claudin family generally, but the specific
-> extracellular-loop assignment used for hotspot planning (EC1 = larger
-> loop between TM1/TM2, EC2 = shorter loop between TM3/TM4) and the claim
-> that CLDN18.2 and its close paralog CLDN18.1 differ primarily in a small
-> number of EC1 residues have not yet been checked against UniProt/PubMed
-> primary sources for CLDN18.2 specifically. **TODO(author): verify the
-> EC1/EC2 residue-range assignment and the CLDN18.1/CLDN18.2 divergence
-> claim before Phase 2 selects RFdiffusion hotspot residues against them.**
-> Same flag is recorded in
-> [ADR-0001](adr/0001-target-and-dual-paradigm-comparison.md).
+The claudin four-pass topology is well established for the claudin family
+generally; the UniProt-derived TOPO_DOM assignment used for the Phase 1
+structural/pLDDT analysis (EC1 = larger loop between TM1/TM2, residues
+28–80; EC2 = shorter loop between TM3/TM4, residues 144–174) is confirmed
+directly from UniProt P56856's feature annotations (see Phase 1 below).
+
+> **VERIFIED — epitope/hotspot literature** (2026-07-28, author sign-off;
+> supersedes the prior NEEDS-VERIFICATION flag; same resolution recorded
+> in [ADR-0001](adr/0001-target-and-dual-paradigm-comparison.md)): checked
+> against CLDN18.2 antibody patent literature [4]–[5], which documents the
+> epitope boundaries and isoform-selectivity data that real therapeutic
+> antibody discovery programs actually worked against:
+> - EC1 (loop 1): ~residues 27–81, most commonly cited as **residues
+>   29–78**.
+> - EC2 (loop 2): ~residues **140–180**.
+> - CLDN18.1/CLDN18.2 selectivity is a well-established, deliberately
+>   engineered property of existing therapeutic antibodies (commonly a
+>   20–100x affinity differential), and most characterized
+>   CLDN18.2-selective antibodies target **EC1 specifically**, with some
+>   explicitly excluding EC2 binding.
+>
+> These patent-cited ranges are close to, but not identical to, the
+> UniProt TOPO_DOM ranges above (which describe general claudin
+> topology, not the antibody-targeted epitope specifically). **Phase 2/3
+> hotspot selection uses the patent-cited EC1 range (29–78)**, not the
+> broader UniProt EC1 range, since it reflects actual epitope-targeting
+> precedent rather than generic loop topology.
+>
+> **Hotspot decision**: EC1 (residues 29–78) is the **PRIMARY** hotspot
+> region for Phase 2/3, for two independent, converging reasons — (1) EC1
+> has substantially higher AlphaFold pLDDT confidence in the Phase 1
+> model (~77, "Confident") than EC2 (~64, "Low" — see Phase 1 below), and
+> (2) it is the region existing CLDN18.2-selective therapeutic antibodies
+> predominantly target, per the patent literature above. EC2 (residues
+> 140–180) is retained as a **SECONDARY/exploratory** region only — its
+> lower structural confidence is disclosed as a limitation on any
+> EC2-targeted design (here and in the eventual technical report), and an
+> EC2-focused run is documented as candidate future work rather than
+> in-scope for the Phase 2 primary run (see Phase 2 below).
 
 ## Phase 1 — Structure & docking baseline
 
@@ -95,12 +122,10 @@ expected for strongly sequence-conserved membrane-spanning segments. EC2
 "low confidence" band (pLDDT < 70) — meaning the local backbone geometry
 of EC2 in this model is *not* reliable enough to be treated as ground
 truth. **This is an accepted, disclosed limitation, not treated as a
-non-issue**: any Phase 2/3 design decision that depends on the precise
-EC2 backbone geometry should be treated with corresponding caution, and
-this pLDDT table is why. It compounds the NEEDS-VERIFICATION flag above —
-even once the residue-range/isoform-divergence claims are checked against
-primary literature, the EC2 *structural model* itself remains
-lower-confidence than EC1 or the TM helices.
+non-issue**: this pLDDT gap is one of the two converging reasons EC1 was
+selected as the Phase 2/3 primary hotspot region over EC2 (see Novelty
+framing above and ADR-0001) — any future EC2-targeted design work should
+carry this same structural-confidence caveat forward explicitly.
 
 **Docking protocol.** Engine: `smina` (Vina-compatible fork; see
 [ADR-0002](adr/0002-tooling-stack.md)) via
@@ -243,3 +268,7 @@ result comparing physics-based ranking to AI-confidence-only ranking.
    gastric or gastro-oesophageal junction adenocarcinoma (GLOW): a
    randomised, double-blind, phase 3 trial.* Nature Medicine. 2023.
    ClinicalTrials.gov identifier: NCT03653507.
+4. Ganymed Pharmaceuticals AG / Astellas Pharma Inc. *Claudin-18.2-specific
+   immunoreceptors and T cell epitopes.* U.S. Patent US11713346.
+5. Ganymed Pharmaceuticals AG. *Antibodies for treatment of cancer
+   expressing claudin 18.2.* U.S. Patent US9433675.
