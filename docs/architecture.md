@@ -33,9 +33,9 @@ src/proteadesign/
                 PyMOL visualisation scripts
   generative/   Phase 2 — RFdiffusion + ProteinMPNN + ESM-2 scoring,
                 developability heuristics, per-design reports
-  antibody/     Phase 3 — AbLang/AntiBERTy CDR design, immunogenicity
-                prediction, developability scorecard (schema-compatible
-                with generative/)
+  antibody/     Phase 3 — AbLang2 CDR-H3 design, IEDB NetMHCIIpan-EL
+                immunogenicity prediction, ADMET-adjacent descriptors,
+                developability scorecard (schema-compatible with generative/)
   md/           Phase 4 — OpenMM relaxation, MM-GBSA estimation, rank
                 correlation comparison against AI-confidence ranking
   reporting/    Cross-phase report and figure generation

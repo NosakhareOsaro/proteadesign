@@ -366,10 +366,107 @@ PY
 
 ## Phase 3 — Antibody-format design
 
-*To be completed in Phase 3.* Will document: CDR3 generation approach
-(AbLang/AntiBERTy), immunogenicity prediction tool actually used (and any
-documented substitution if NetMHCIIpan access is unavailable), and how the
-output schema is kept consistent with Phase 2's.
+Unlike Phase 2, this phase is entirely CPU-feasible and was run for real
+end-to-end: no GPU-only tools, no unexecuted CLI contracts.
+
+**Framework scaffold.** CDR-H3 is grafted onto a real, public antibody
+framework: PDB entry 1N8Z ("Herceptin Fab", RCSB PDB), fetched 2026-07-28.
+CDR-H3 (`WGGDGFYAMDY`, 11 aa) and CDR-L3 (`QQHYTTPPT`, 9 aa) boundaries
+are identified via the standard "...YYC / WG.GT" and "...YYC / FGQGT"
+anchor-motif convention rather than a full IMGT numbering tool (avoids an
+ANARCI/HMMER dependency); the resulting lengths match literature-reported
+values for trastuzumab. See `proteadesign.antibody.framework`.
+
+**CDR-H3 generation.** AbLang2 (`ablang2-paired`, Olsen et al.), run
+locally on CPU — genuinely executed, confirmed via direct API
+inspection before use (not assumed from memory). AbLang2's `restore()`
+fills masked ('*') positions with the single most likely residue
+(argmax) given context — deterministic per input, not a sampler. To get
+candidate diversity, each candidate masks a different random subset
+(50–100%) of CDR-H3 positions (seeded via
+`proteadesign.antibody.cdr_design.select_mask_positions`); different
+surrounding context per masked position yields different infilled
+residues. Verified empirically: 8 seeds produced 7 unique CDR-H3
+sequences.
+
+> **Disclosed methodological limitation**: this is NOT structure/epitope-
+> conditioned design, unlike RFdiffusion (Phase 2), which explicitly
+> diffuses against hotspot residues on the target structure. AbLang2
+> infills using only antibody-sequence context; epitope relevance is
+> assessed purely downstream (the same ESM-2/developability scoring as
+> Phase 2), not baked into generation. Both design paradigms in this
+> project therefore carry a real, disclosed limitation right now — Phase
+> 2 generated nothing (GPU-blocked, see tracked gap #1), Phase 3
+> generated CDR3s without epitope conditioning — and Phase 6 should
+> discuss this honestly rather than imply either arm is complete.
+
+**Immunogenicity screening.** NetMHCIIpan-EL, run for real via the free,
+public IEDB Analysis Resource API
+(`https://tools-cluster-interface.iedb.org/tools_api/mhcii/`) — connectivity
+confirmed with a live curl request before writing any code against it.
+This is the actual NetMHCIIpan method, not a heuristic substitute; the
+DTU-licensed standalone tool was simply unnecessary once the free hosted
+endpoint was confirmed reachable. Allele panel: `HLA-DRB1*01:01`,
+`HLA-DRB1*07:01`, `HLA-DRB1*15:01` — a small illustrative reference set,
+explicitly not full population coverage. See
+`proteadesign.antibody.immunogenicity`.
+
+**ADMET-adjacent descriptors.** The `peptides` package: Boman index
+(Boman 2003), instability index (Guruprasad et al. 1990), aliphatic index
+(Ikai 1980), hydrophobic moment (Eisenberg et al. 1984) — real,
+literature-established descriptors, not a trained ADMET model and not
+claimed as one (full small-molecule ADMET tools target Lipinski-rule
+molecules, not peptides). See `proteadesign.antibody.admet`.
+
+**Two methodology corrections made after actually running this against
+real data** (documented rather than silently fixed — see
+`proteadesign.antibody.scorecard` module docstring for the full
+reasoning):
+1. IEDB requires >=15-residue windows, longer than an isolated CDR-H3
+   (11 aa), so immunogenicity is screened against the full 121-residue
+   heavy chain. An early version counted ALL strong-binder windows across
+   that whole chain — since every candidate shares the same framework,
+   this came out identically 4 for every candidate regardless of its
+   actual CDR3, i.e. it was measuring framework-derived immunogenicity
+   that no CDR3 redesign could change. Fixed by restricting the count to
+   windows overlapping the CDR3 span specifically.
+2. An early version also gated pass/fail on instability index <= 40
+   (Guruprasad convention). Every candidate failed — **including the
+   real wild-type trastuzumab CDR-H3 itself**, scored in isolation. That
+   is a clear signal the metric isn't calibrated for ~11-residue
+   fragments scored out of their folded/disulfide-stabilised context
+   (it was validated on whole small proteins). Rather than accept "the
+   real trastuzumab CDR3 fails our own stability filter" as a shippable
+   result, instability index was demoted to reported-only, not a gate.
+
+**Filtering criterion (final).** Zero predicted strong MHC-II binders
+(IEDB rank < 2%) among windows overlapping the CDR-H3 span. All 6 rows
+(1 wild-type reference + 5 generated) pass under this criterion with the
+3-allele panel used — meaning, honestly, that this particular filter did
+not end up discriminating between these 5 candidates here; ESM-2
+pseudo-perplexity (7.5–23.3 across the batch) and the developability
+metrics are the more informative comparators for this batch, and a wider
+allele panel is noted as a natural next step for a more discriminating
+immunogenicity screen.
+
+**Results.** `results/phase3_antibody_candidates.csv` (schema-identical
+to `results/phase2_binder_candidates.csv`, `paradigm=antibody_cdr`);
+per-design reports in `results/phase3_design_reports/`.
+
+| design_id | sequence | ESM-2 pseudo-perplexity | net charge | GRAVY | status |
+|---|---|---|---|---|---|
+| wt-ref-CDR_H3 | WGGDGFYAMDY | 23.34 | −2.06 | −0.47 | passed_filter |
+| cdr3-000 | DGGDGGGAFDY | 10.53 | −3.06 | −0.84 | passed_filter |
+| cdr3-001 | DGGDGDYDFDY | 9.15 | −5.06 | −1.68 | passed_filter |
+| cdr3-002 | WGGSGFYYFDY | 18.06 | −1.06 | −0.43 | passed_filter |
+| cdr3-003 | DGYDGGGYMDY | 13.61 | −3.06 | −1.28 | passed_filter |
+| cdr3-004 | DGGGGGGYFDY | 7.48 | −2.06 | −0.84 | passed_filter |
+
+**Reproducing this phase:**
+
+```bash
+python -m proteadesign.antibody.cli generate --num-candidates 5 --seed 42
+```
 
 ## Phase 4 — Physics-based re-ranking
 

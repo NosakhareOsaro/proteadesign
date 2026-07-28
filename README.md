@@ -4,10 +4,12 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11-blue.svg)](pyproject.toml)
 
-> **Status: Phase 2 (de novo binder design) complete.** RFdiffusion and
-> ProteinMPNN require a CUDA GPU this environment doesn't have and were
-> not run — see Results below for exactly what was and wasn't executed.
-> Antibody design and MD re-ranking modules land in later phases.
+> **Status: Phase 3 (antibody-format design) complete.** Phase 2 has zero
+> generated binder candidates (RFdiffusion/ProteinMPNN need a GPU this
+> environment doesn't have — [tracked gap #1](https://github.com/NosakhareOsaro/proteadesign/issues/1)),
+> which **blocks Phase 4** (MD re-ranking is a head-to-head comparison of
+> Phase 2 vs. Phase 3 candidates and has nothing to compare yet). Phase 3
+> itself is fully CPU-feasible and was run end-to-end for real.
 
 ## What this project is
 
@@ -17,7 +19,7 @@ validated tumour antigen in gastric/gastro-oesophageal-junction and a
 subset of pancreatic adenocarcinomas (target of the FDA-approved
 therapeutic zolbetuximab). It runs two binder-design paradigms —
 de novo scaffold generation (RFdiffusion + ProteinMPNN + ESM-2) and
-antibody CDR design (AbLang/AntiBERTy) — head-to-head against the same
+antibody CDR design (AbLang2) — head-to-head against the same
 epitope with a shared scoring schema, then re-ranks the top candidates from
 both using short OpenMM MD relaxation + MM-GBSA binding free energy
 estimation, quantifying (via Spearman rank correlation) how much this
@@ -95,8 +97,21 @@ pipeline-validation baseline, not generated candidates — no fabricated
 binder candidates are reported). Data:
 [`results/phase2_binder_candidates.csv`](results/phase2_binder_candidates.csv).
 
-Phases 3–6 will add further rows here as they land, per the reproducibility
-standard in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+**Phase 3 — antibody-format design.** Entirely CPU-feasible, run for real
+end-to-end: CDR-H3 diversification via AbLang2 (masked infilling on a
+real public framework, PDB 1N8Z), immunogenicity screening via the real
+IEDB NetMHCIIpan-EL API, and ADMET-adjacent peptide descriptors (`peptides`
+package). Two methodology bugs were found and fixed by actually running
+this against real data — including discovering that the real wild-type
+trastuzumab CDR-H3 fails a naively-applied stability filter, which led to
+demoting that filter to reported-only rather than gating on it. Full
+write-up: [`docs/methodology.md`](docs/methodology.md#phase-3--antibody-format-design).
+Data: [`results/phase3_antibody_candidates.csv`](results/phase3_antibody_candidates.csv).
+
+Phases 4–6 will add further rows here as they land, per the reproducibility
+standard in [`CONTRIBUTING.md`](CONTRIBUTING.md). **Phase 4 is currently
+blocked** — see the status note above and
+[tracked gap #1](https://github.com/NosakhareOsaro/proteadesign/issues/1).
 
 ## Project status / roadmap
 
@@ -105,8 +120,8 @@ standard in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 | 0 | Repo scaffolding, ADRs, docs skeleton | ✅ Complete |
 | 1 | Structure prep, docking baseline (smina) | ✅ Complete |
 | 2 | RFdiffusion + ProteinMPNN + ESM-2 de novo binder design | ✅ Complete (GPU steps documented, not executed) |
-| 3 | AbLang/AntiBERTy antibody-format design | ⬜ Not started |
-| 4 | OpenMM + MM-GBSA physics-based re-ranking | ⬜ Not started |
+| 3 | AbLang2 antibody-format design | ✅ Complete |
+| 4 | OpenMM + MM-GBSA physics-based re-ranking | 🚫 Blocked — [issue #1](https://github.com/NosakhareOsaro/proteadesign/issues/1) |
 | 5 | Streamlit app, packaging | ⬜ Not started |
 | 6 | Technical report, visa evidence mapping, release | ⬜ Not started |
 
