@@ -4,9 +4,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11-blue.svg)](pyproject.toml)
 
-> **Status: Phase 1 (structure & docking baseline) complete.** Generative
-> design, antibody design, and MD re-ranking modules are implemented
-> phase-by-phase; this README is updated as each phase lands.
+> **Status: Phase 2 (de novo binder design) complete.** RFdiffusion and
+> ProteinMPNN require a CUDA GPU this environment doesn't have and were
+> not run — see Results below for exactly what was and wasn't executed.
+> Antibody design and MD re-ranking modules land in later phases.
 
 ## What this project is
 
@@ -80,7 +81,21 @@ Data: [`results/phase1_structure_baseline.csv`](results/phase1_structure_baselin
 Figure: [`results/phase1_pocket_view.png`](results/phase1_pocket_view.png)
 (generated from [`results/phase1_pocket_view.pml`](results/phase1_pocket_view.pml)).
 
-Phases 2–6 will add further rows here as they land, per the reproducibility
+**Phase 2 — de novo binder design.** Hotspot: EC1 (residues 29–78),
+primary, per patent-literature verification in
+[ADR-0001](docs/adr/0001-target-and-dual-paradigm-comparison.md).
+RFdiffusion/ProteinMPNN/ColabFold require a GPU this environment doesn't
+have and were **not run** — real, tested CLI-contract code exists for all
+three (`proteadesign.generative.{rfdiffusion,proteinmpnn,colabfold}`) with
+exact commands to run them on a GPU machine, documented in
+[`docs/methodology.md`](docs/methodology.md#phase-2--de-novo-binder-design).
+ESM-2 scoring and the developability heuristics **were** genuinely run
+locally on CPU, against the real wild-type EC1/EC2 sequences (as a
+pipeline-validation baseline, not generated candidates — no fabricated
+binder candidates are reported). Data:
+[`results/phase2_binder_candidates.csv`](results/phase2_binder_candidates.csv).
+
+Phases 3–6 will add further rows here as they land, per the reproducibility
 standard in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Project status / roadmap
@@ -89,7 +104,7 @@ standard in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 |---|---|---|
 | 0 | Repo scaffolding, ADRs, docs skeleton | ✅ Complete |
 | 1 | Structure prep, docking baseline (smina) | ✅ Complete |
-| 2 | RFdiffusion + ProteinMPNN + ESM-2 de novo binder design | ⬜ Not started |
+| 2 | RFdiffusion + ProteinMPNN + ESM-2 de novo binder design | ✅ Complete (GPU steps documented, not executed) |
 | 3 | AbLang/AntiBERTy antibody-format design | ⬜ Not started |
 | 4 | OpenMM + MM-GBSA physics-based re-ranking | ⬜ Not started |
 | 5 | Streamlit app, packaging | ⬜ Not started |
