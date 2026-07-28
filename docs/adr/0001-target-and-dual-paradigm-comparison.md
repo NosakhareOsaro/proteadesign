@@ -26,16 +26,26 @@ Claudin-18.2 (CLDN18.2) satisfies all three. It is a member of the claudin
 family of four-pass transmembrane tight-junction proteins, normally
 sequestered in gastric mucosal tight junctions but aberrantly exposed on the
 cell surface in gastric, gastro-oesophageal junction (GEJ), and a subset of
-pancreatic adenocarcinomas. It is the target of zolbetuximab, a monoclonal
-antibody that received FDA approval in 2024 for CLDN18.2-positive,
-HER2-negative locally advanced unresectable or metastatic gastric/GEJ
-adenocarcinoma. Unlike PD-L1's single Ig-like extracellular domain,
-CLDN18.2 presents two short extracellular loops (EC1 and EC2) constrained
-by four transmembrane helices, and isoform specificity against the very
-close paralog CLDN18.1 (which differs mainly in a handful of EC1 residues)
-is a genuine, clinically-relevant design constraint — off-target binding to
-CLDN18.1 (expressed in normal lung tissue) is a real developability risk,
-not a toy problem.
+pancreatic adenocarcinomas. It is the target of zolbetuximab-clzb (Vyloy™),
+which the FDA approved on October 18, 2024, in combination with
+fluoropyrimidine- and platinum-containing chemotherapy, for first-line
+treatment of adults with locally advanced unresectable or metastatic
+HER2-negative, CLDN18.2-positive gastric or GEJ adenocarcinoma — see
+[References](#references) [1]–[3]. This approval is the clinical validation
+anchor for the target choice in this ADR.
+
+> **NEEDS-VERIFICATION** (author sign-off required before Phase 2 hotspot
+> selection depends on it — see `docs/methodology.md` for the same flag):
+> Unlike PD-L1's single Ig-like extracellular domain, CLDN18.2 presents two
+> short extracellular loops (EC1 and EC2) constrained by four transmembrane
+> helices, and isoform specificity against the very close paralog CLDN18.1
+> (which differs mainly in a handful of EC1 residues) is a genuine,
+> clinically-relevant design constraint — off-target binding to CLDN18.1
+> (expressed in normal lung tissue) is a real developability risk, not a
+> toy problem. **TODO(author): these two sentences (EC1/EC2 loop topology
+> claim; CLDN18.1 EC1-residue-divergence claim) must be checked against
+> UniProt/PubMed primary sources before Phase 2 RFdiffusion hotspot
+> residues are selected against them.**
 
 A second, independent question was how to structure the project's
 methodological contribution rather than just "run RFdiffusion on a new
@@ -76,3 +86,25 @@ and an antibody fragment).
 - No wet-lab validation is performed or claimed anywhere in this project;
   all results are in-silico and are reported as such, with limitations
   stated explicitly in the technical report (Phase 6).
+- The EC1/EC2 topology and CLDN18.1-selectivity claims flagged above as
+  NEEDS-VERIFICATION are load-bearing for Phase 2 hotspot selection; Phase
+  2 must not start against those specific residues until this flag is
+  cleared (see `docs/methodology.md`).
+
+## References
+
+1. U.S. Food and Drug Administration. *FDA approves zolbetuximab-clzb with
+   chemotherapy for CLDN18.2-positive gastric or gastroesophageal junction
+   adenocarcinoma.* Oncology (Cancer) Approvals & Safety Notifications,
+   October 18, 2024.
+2. Shitara, K. et al. *Zolbetuximab plus mFOLFOX6 in patients with
+   CLDN18.2-positive, HER2-negative, untreated, locally advanced
+   unresectable or metastatic gastric or gastro-oesophageal junction
+   adenocarcinoma (SPOTLIGHT): a multicentre, randomised, double-blind,
+   phase 3 trial.* Lancet. 2023. ClinicalTrials.gov identifier:
+   NCT03504397.
+3. Shah, M. A. et al. *Zolbetuximab plus CAPOX in CLDN18.2-positive,
+   HER2-negative, untreated, locally advanced unresectable or metastatic
+   gastric or gastro-oesophageal junction adenocarcinoma (GLOW): a
+   randomised, double-blind, phase 3 trial.* Nature Medicine. 2023.
+   ClinicalTrials.gov identifier: NCT03653507.
