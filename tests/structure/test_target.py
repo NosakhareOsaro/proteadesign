@@ -13,6 +13,7 @@ import pytest
 
 from proteadesign.structure.target import (
     extract_plddt,
+    extract_sequence,
     load_structure,
     mean_plddt_for_region,
     region_ca_centroid,
@@ -89,6 +90,12 @@ def test_region_ca_centroid(mock_pdb_path: Path) -> None:
     structure = load_structure(mock_pdb_path)
     centroid = region_ca_centroid(structure, chain_id="A", start=28, end=30)
     assert centroid == pytest.approx((2.5, 0.0, 0.0), abs=1e-6)
+
+
+def test_extract_sequence_maps_resnum_to_one_letter_code(mock_pdb_path: Path) -> None:
+    structure = load_structure(mock_pdb_path)
+    sequence = extract_sequence(structure, chain_id="A")
+    assert sequence == {28: "A", 29: "G", 30: "S"}
 
 
 def test_load_structure_rejects_unsupported_extension(tmp_path: Path) -> None:

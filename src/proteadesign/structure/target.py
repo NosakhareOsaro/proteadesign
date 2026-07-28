@@ -7,14 +7,11 @@ TOPO_DOM feature annotations, retrieved via the UniProt REST API on
 CLDN18.1) and isoform 2 (P56856-2, CLDN18.2) because the isoforms differ by
 a same-length N-terminal substitution (residues 1-69), not an indel.
 
-The EXTRACELLULAR_DOMAINS ranges below are used in Phase 1 only to define a
-broad extracellular-facing docking search region for the AutoDock
-Vina/smina baseline — they are deliberately NOT used as RFdiffusion hotspot
-residues. That is a Phase 2 decision gated on the NEEDS-VERIFICATION flag
-in docs/adr/0001-target-and-dual-paradigm-comparison.md and
-docs/methodology.md, which covers the finer-grained claim (which residues
-specifically differ between CLDN18.1/CLDN18.2, and their precise
-implication for epitope/hotspot choice) that this module does not make.
+The EXTRACELLULAR_DOMAINS ranges below define the Phase 1 docking search
+region (broad UniProt TOPO_DOM loop boundaries). Phase 2/3 RFdiffusion/CDR
+hotspot residues use a narrower, patent-literature-sourced range instead
+(see proteadesign.generative.hotspots and ADR-0001) — the two are related
+but not identical; do not conflate them.
 """
 
 from __future__ import annotations
@@ -70,6 +67,14 @@ def load_structure(path: Path) -> Structure:
         mmcif_parser = MMCIFParser(QUIET=True)
         return mmcif_parser.get_structure(structure_id, str(path))
     raise ValueError(f"Unsupported structure file extension: {suffix!r} ({path})")
+
+
+def extract_sequence(structure: Structure, chain_id: str, model_index: int = 0) -> dict[int, str]:
+    """Map residue number -> 1-letter amino acid code for a chain."""
+    from Bio.SeqUtils import seq1
+
+    chain = structure[model_index][chain_id]
+    return {residue.id[1]: seq1(residue.get_resname()) for residue in chain if residue.id[0] == " "}
 
 
 def extract_plddt(structure: Structure, chain_id: str, model_index: int = 0) -> list[ResiduePLDDT]:
