@@ -1,0 +1,51 @@
+# ADR-0002: Tooling Stack Choices
+
+## Status
+
+Accepted — 2026-07-28
+
+## Context
+
+The project has no local GPU. Structure prediction and generative design
+tools (RFdiffusion, ProteinMPNN, AlphaFold2/3, ESM-2) are either
+GPU-bound or offered as hosted services. The tooling decision therefore has
+to be made per-module, weighing local CPU feasibility, hosted API/Colab
+availability, and what is honestly reproducible by someone else reading
+this repository without institutional compute access.
+
+## Decision
+
+| Module | Tool | Execution mode | Rationale |
+|---|---|---|---|
+| Structure baseline (Phase 1) | Public PDB/AlphaFold DB entry for CLDN18.2 | Local (download + parse only) | No prediction needed if adequate public structural coverage exists; documented exact source/version in `docs/methodology.md`. |
+| Docking | AutoDock Vina | Local (CPU) | Vina is CPU-only and fast enough for small-molecule/peptide-scale docking on a laptop; avoids a GPU dependency for the baseline. |
+| Visualisation | PyMOL (open-source build) | Local | Scriptable `.pml` generation, no GPU requirement, standard in the field. |
+| Scaffold generation (Phase 2) | RFdiffusion | Hosted (Colab / rented GPU instance) | GPU-bound diffusion model; no practical CPU path. Orchestration code is written against a documented API contract (input epitope/hotspots, output backbone PDBs) so it can be pointed at any RFdiffusion-serving backend. |
+| Sequence design (Phase 2) | ProteinMPNN | Hosted (Colab / rented GPU instance) | Same GPU constraint as RFdiffusion; commonly co-located in the same pipeline run. |
+| Confidence scoring / embeddings (Phase 2) | ESM-2 | Hosted API where available, otherwise smallest CPU-feasible ESM-2 checkpoint (8M/35M parameter) for local scoring | ESM-2's smallest checkpoints run on CPU in reasonable time for scoring (not generation), enabling a CPU-only fallback path that is documented explicitly where used. |
+| Complex re-prediction (Phase 2) | ColabFold (AlphaFold2-Multimer via MMseqs2 server) | Hosted (Colab / ColabFold hosted MSA server) | AlphaFold3 access is not available in this project; ColabFold is the documented, honest substitute. Every use of this substitution is labelled as such in results and the technical report — never silently presented as AF3 output. |
+| Antibody CDR design (Phase 3) | AbLang2 / AntiBERTy | Hosted (Colab) or local CPU for smaller inference-only checkpoints | Both are inference-feasible on CPU for scoring/embedding tasks at the scale used here (tens to low hundreds of sequences), avoiding a hard GPU dependency for this module. |
+| Immunogenicity screening (Phase 3) | NetMHCIIpan (or a documented public offline alternative if institutional access is unavailable) | Local/hosted, documented per actual availability | Substitution is documented explicitly in `src/proteadesign/antibody/` if NetMHCIIpan access is unavailable — never fabricated. |
+| MD relaxation + binding free energy (Phase 4) | OpenMM + MM-GBSA (via `openmm` + `mdtraj`/`pdbfixer` and a GBSA implicit-solvent estimator) | Local (CPU; short protocol by design) | OpenMM runs acceptably on CPU for the short, reduced-scale protocol used here (see ADR-0003); avoids a GPU dependency for the project's core novel contribution so it remains independently reproducible. |
+| App/demo (Phase 5) | Streamlit | Local / HuggingFace Spaces | Lightweight, free-tier-deployable, standard for ML portfolio demos. |
+
+General principle: **every module that has a hard GPU dependency is
+orchestration code against a documented external API/hosted-run contract,
+never a fabricated or mocked "prediction."** Where a smaller, CPU-feasible
+substitute is used instead of the largest available model (e.g. ESM-2 8M
+instead of 15B, ColabFold instead of AlphaFold3), this is stated explicitly
+next to the result it produced, along with what using the full-scale tool
+would be expected to change.
+
+## Consequences
+
+- The pipeline is runnable end-to-end by a reader without a local GPU,
+  which matters for reproducibility claims (Global Rule 5) and for a
+  reviewer actually being able to verify the work.
+- Some modules (RFdiffusion, ProteinMPNN, ColabFold) require a manual
+  hosted-run step rather than a single local batch command; this is
+  documented per-module rather than hidden behind a false "just run this
+  script" claim.
+- Model-scale substitutions (ESM-2 small checkpoint, ColabFold vs AF3) are
+  a deliberate compute-budget decision, disclosed everywhere they affect a
+  reported number.

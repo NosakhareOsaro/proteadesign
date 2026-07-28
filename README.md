@@ -1,0 +1,87 @@
+# ProteaDesign
+
+[![CI](https://github.com/NosakhareOsaro/proteadesign/actions/workflows/ci.yml/badge.svg)](https://github.com/NosakhareOsaro/proteadesign/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11-blue.svg)](pyproject.toml)
+
+> **Status: Phase 0 (project scaffolding) complete.** Structure, generative
+> design, antibody design, and MD re-ranking modules are implemented
+> phase-by-phase; this README is updated as each phase lands. No design or
+> benchmark results exist yet — none are claimed below.
+
+## What this project is
+
+ProteaDesign designs and computationally evaluates de novo mini-protein
+binders and antibody-format binders against **Claudin-18.2 (CLDN18.2)**, a
+validated tumour antigen in gastric/gastro-oesophageal-junction and a
+subset of pancreatic adenocarcinomas (target of the FDA-approved
+therapeutic zolbetuximab). It runs two binder-design paradigms —
+de novo scaffold generation (RFdiffusion + ProteinMPNN + ESM-2) and
+antibody CDR design (AbLang/AntiBERTy) — head-to-head against the same
+epitope with a shared scoring schema, then re-ranks the top candidates from
+both using short OpenMM MD relaxation + MM-GBSA binding free energy
+estimation, quantifying (via Spearman rank correlation) how much this
+physics-based step changes prioritisation versus AI confidence metrics
+(pLDDT/ipTM) alone.
+
+See [`docs/methodology.md`](docs/methodology.md) for the full methodology
+write-up and [`docs/adr/`](docs/adr/) for the design-decision record.
+
+## Why this project is different
+
+Most public AI-protein-design portfolio projects target PD-L1 or a similar
+small soluble ectodomain and stop at "generate → predict → filter by
+pLDDT." This project differs in two verifiable ways:
+
+1. **Harder, clinically-anchored target**: CLDN18.2 is a four-pass
+   transmembrane tight-junction protein with a real isoform-selectivity
+   constraint (vs. paralog CLDN18.1), not a single soluble domain — see
+   [ADR-0001](docs/adr/0001-target-and-dual-paradigm-comparison.md).
+2. **A genuine methodological comparison, not a single pipeline run**: two
+   design paradigms are benchmarked against each other on the same
+   epitope, and a physics-based re-ranking stage is used to test whether
+   AI-confidence-only prioritisation would have picked different
+   candidates than a binding free energy estimate — see
+   [ADR-0003](docs/adr/0003-physics-based-reranking.md).
+
+## Architecture
+
+See [`docs/architecture.md`](docs/architecture.md) for the full diagram and
+module layout.
+
+## Quickstart
+
+```bash
+git clone https://github.com/NosakhareOsaro/proteadesign.git
+cd proteadesign
+make setup            # conda env create + editable install
+conda activate proteadesign
+make test             # unit tests (no GPU/network required)
+make lint typecheck    # ruff + black --check, mypy
+```
+
+Module-specific CLI usage (e.g. `python -m proteadesign.structure.dock
+--help`) is documented as each phase lands.
+
+## Results
+
+No results yet — Phase 1 (structure/docking baseline) has not been
+implemented. This section will link to `results/*.csv` and figures as each
+phase completes, per the reproducibility standard in
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## Project status / roadmap
+
+| Phase | Scope | Status |
+|---|---|---|
+| 0 | Repo scaffolding, ADRs, docs skeleton | ✅ Complete |
+| 1 | Structure prep, AutoDock Vina docking baseline | ⬜ Not started |
+| 2 | RFdiffusion + ProteinMPNN + ESM-2 de novo binder design | ⬜ Not started |
+| 3 | AbLang/AntiBERTy antibody-format design | ⬜ Not started |
+| 4 | OpenMM + MM-GBSA physics-based re-ranking | ⬜ Not started |
+| 5 | Streamlit app, packaging | ⬜ Not started |
+| 6 | Technical report, visa evidence mapping, release | ⬜ Not started |
+
+## License
+
+[MIT](LICENSE). See [`CITATION.cff`](CITATION.cff) for citation metadata.
