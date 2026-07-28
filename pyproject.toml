@@ -87,6 +87,18 @@ disallow_untyped_defs = true
 warn_unused_ignores = true
 warn_redundant_casts = true
 
+# rdkit ships different type-completeness between its conda-forge build
+# (used by environment.yml — untyped, so rdkit.Chem.AllChem resolves to Any
+# and no attr-defined errors occur) and its PyPI wheel (used by `pip install
+# -e .[dev]`, e.g. in CI — ships a py.typed marker with incomplete AllChem
+# stubs, which raises attr-defined errors). ligand_prep.py's `type: ignore`
+# comments are therefore "needed" in one environment and "unused" in the
+# other; disabling warn_unused_ignores for just this module avoids a false
+# failure in whichever environment happens to have complete-enough stubs.
+[[tool.mypy.overrides]]
+module = "proteadesign.structure.ligand_prep"
+warn_unused_ignores = false
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --cov=proteadesign --cov-report=term-missing"

@@ -37,13 +37,15 @@ def smiles_to_3d_mol(name: str, smiles: str, seed: int = 42) -> PreparedLigand:
         raise ValueError(f"Could not parse SMILES for ligand {name!r}: {smiles!r}")
 
     mol = Chem.AddHs(mol)
-    params = AllChem.ETKDGv3()
+    # rdkit's PyPI wheel ships incomplete type stubs for rdkit.Chem.AllChem;
+    # these attributes exist at runtime, mypy just can't see them.
+    params = AllChem.ETKDGv3()  # type: ignore[attr-defined]
     params.randomSeed = seed
-    embed_result = AllChem.EmbedMolecule(mol, params)
+    embed_result = AllChem.EmbedMolecule(mol, params)  # type: ignore[attr-defined]
     if embed_result != 0:
         raise ValueError(f"3D embedding failed for ligand {name!r} ({smiles!r})")
 
-    AllChem.MMFFOptimizeMolecule(mol)
+    AllChem.MMFFOptimizeMolecule(mol)  # type: ignore[attr-defined]
     return PreparedLigand(name=name, smiles=smiles, mol=mol)
 
 
