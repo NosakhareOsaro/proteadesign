@@ -1,0 +1,60 @@
+# --- Claude Code / local tooling ---
+.claude/settings.local.json
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Environments ---
+.venv/
+venv/
+env/
+.conda/
+
+# --- Data & model artefacts (never commit raw data or large binaries) ---
+data/raw/
+data/interim/
+data/external/
+models/
+checkpoints/
+*.ckpt
+*.pt
+*.pth
+*.h5
+*.hdf5
+
+# --- Structure biology outputs (regenerable, not source-controlled) ---
+*.pdb
+*.cif
+*.dcd
+*.xtc
+*.trr
+*.gro
+*.top
+!tests/**/*.pdb
+!docs/**/*.pdb
+
+# --- Notebooks ---
+.ipynb_checkpoints/
+
+# --- IDE / OS ---
+.DS_Store
+.vscode/
+.idea/
+
+# --- Docs build ---
+docs/_build/
+site/
+
+# --- Secrets ---
+.env
+*.key

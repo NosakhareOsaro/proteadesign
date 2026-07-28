@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ProteaDesign: A Dual-Paradigm Computational Framework for De Novo Binder and Antibody Design Against CLDN18.2"
+authors:
+  - family-names: Osaro
+    given-names: "Nosakhare Odionfo"
+    orcid: "https://orcid.org/0009-0004-9778-1161"
+version: 0.1.0
+date-released: "2026-07-28"
+license: MIT
+repository-code: "https://github.com/NosakhareOsaro/proteadesign"
+keywords:
+  - protein design
+  - antibody engineering
+  - computational biology
+  - CLDN18.2
+  - RFdiffusion
+  - molecular dynamics
+  - structural bioinformatics
