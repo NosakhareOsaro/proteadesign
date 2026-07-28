@@ -45,6 +45,10 @@ dependencies = [
 # docs/adr/0002-tooling-stack.md. `meeko` (pip-installable) handles RDKit-based
 # ligand PDBQT preparation.
 structure = ["meeko>=0.7.1,<0.8.0", "gemmi>=0.6,<0.7"]  # gemmi: meeko 0.7.x runtime dep, undeclared upstream
+# torch is intentionally NOT listed here: fair-esm needs it, but the pip
+# wheel's bundled libomp conflicts with conda-forge's llvm-openmp on macOS
+# ARM64 (OMP Error #15). Install it via `conda install -c conda-forge
+# pytorch` in environment.yml instead — see docs/adr/0002-tooling-stack.md.
 generative = ["fair-esm>=2.0.0"]
 md = ["openmm>=8.1,<9.0"]
 app = ["streamlit>=1.32,<2.0"]

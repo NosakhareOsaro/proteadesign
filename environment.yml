@@ -17,6 +17,12 @@
 # for this platform. This is documented here and in
 # docs/adr/0002-tooling-stack.md rather than silently substituted.
 #
+# PyTorch note: installed via conda-forge, not pip. fair-esm (Phase 2
+# ESM-2 scoring) needs torch but doesn't declare it; the pip torch wheel
+# bundles its own libomp which conflicts with conda-forge's llvm-openmp
+# on macOS ARM64 (`OMP: Error #15`). Installing torch from conda-forge
+# keeps everything on one OpenMP runtime.
+#
 # Create with:
 #   conda env create -f environment.yml
 #   conda activate proteadesign
@@ -41,5 +47,6 @@ dependencies:
   - biopython=1.87
   - numpy=1.26.4
   - scipy=1.17.1
+  - pytorch=2.13.0
   - pip:
       - -e .[dev,structure,generative,md,app]
